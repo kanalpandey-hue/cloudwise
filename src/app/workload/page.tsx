@@ -30,6 +30,8 @@ export default function WorkloadPage() {
   const [users, setUsers] = useState("100");
   const [osControl, setOsControl] = useState("No");
   const [campusData, setCampusData] = useState("No");
+  const [sharedInstitutions, setSharedInstitutions] = useState("No");
+  const [publicFacing, setPublicFacing] = useState("No");
   const [traffic, setTraffic] = useState<number[]>([...DEFAULT_TRAFFIC]);
 
   const [recommendation, setRecommendation] = useState<{
@@ -48,18 +50,18 @@ export default function WorkloadPage() {
   const [validationError, setValidationError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function updateTraffic(hour: number, value: string) {
-    const updated = [...traffic];
-    updated[hour] = value === "" ? 0 : Math.max(0, Number(value));
-    setTraffic(updated);
-    clearResults();
-  }
-
   function clearResults() {
     setRecommendation(null);
     setCosts(null);
     setSavedScenario(null);
     setSaveError("");
+  }
+
+  function updateTraffic(hour: number, value: string) {
+    const updated = [...traffic];
+    updated[hour] = value === "" ? 0 : Math.max(0, Number(value));
+    setTraffic(updated);
+    clearResults();
   }
 
   function resetTraffic() {
@@ -117,6 +119,8 @@ export default function WorkloadPage() {
         users: parsedUsers,
         osControl,
         campusData,
+        sharedInstitutions,
+        publicFacing,
         traffic,
       };
 
@@ -148,7 +152,9 @@ export default function WorkloadPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Analysis completed, but the scenario could not be saved.");
+        throw new Error(
+          "Analysis completed, but the scenario could not be saved."
+        );
       }
 
       const saved = await response.json();
@@ -186,7 +192,6 @@ export default function WorkloadPage() {
   return (
     <main className="min-h-screen bg-[#080e1b] px-4 py-10 text-white sm:px-6 sm:py-14">
       <div className="mx-auto max-w-6xl">
-        {/* HEADER */}
         <header className="mb-10">
           <p className="text-xs font-bold tracking-[0.2em] text-cyan-400">
             CLOUDWISE / WORKLOAD ESTIMATOR
@@ -211,7 +216,6 @@ export default function WorkloadPage() {
         </header>
 
         <form onSubmit={handleSubmit} className="space-y-7">
-          {/* APPLICATION */}
           <section className="rounded-2xl border border-white/10 bg-[#111b2d] p-5 sm:p-8">
             <div className="mb-6">
               <p className="text-xs font-bold tracking-widest text-cyan-400">
@@ -220,9 +224,6 @@ export default function WorkloadPage() {
               <h2 className="mt-2 text-xl font-semibold">
                 What are you building?
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Select the application category and estimate its resource needs.
-              </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
@@ -268,7 +269,6 @@ export default function WorkloadPage() {
             </div>
           </section>
 
-          {/* RESOURCE REQUIREMENTS */}
           <section className="rounded-2xl border border-white/10 bg-[#111b2d] p-5 sm:p-8">
             <div className="mb-7">
               <p className="text-xs font-bold tracking-widest text-cyan-400">
@@ -306,7 +306,6 @@ export default function WorkloadPage() {
                   }}
                   className="mt-5 w-full accent-cyan-400"
                 />
-
                 <div className="mt-2 flex justify-between text-xs text-slate-500">
                   <span>10 GB</span>
                   <span>1000 GB</span>
@@ -336,7 +335,6 @@ export default function WorkloadPage() {
                   }}
                   className="mt-5 w-full accent-cyan-400"
                 />
-
                 <div className="mt-2 flex justify-between text-xs text-slate-500">
                   <span>0 GB</span>
                   <span>1000 GB</span>
@@ -345,7 +343,6 @@ export default function WorkloadPage() {
             </div>
           </section>
 
-          {/* INFRASTRUCTURE CONSTRAINTS */}
           <section className="rounded-2xl border border-white/10 bg-[#111b2d] p-5 sm:p-8">
             <div className="mb-6">
               <p className="text-xs font-bold tracking-widest text-cyan-400">
@@ -400,10 +397,50 @@ export default function WorkloadPage() {
                   <option value="Yes">Yes</option>
                 </select>
               </label>
+
+              <label className="block rounded-xl border border-white/10 bg-[#080e1b] p-5">
+                <span className="block font-medium">
+                  Shared by multiple institutions?
+                </span>
+                <span className="mt-2 block text-xs leading-5 text-slate-500">
+                  Is this infrastructure intended for institutions with
+                  common requirements, policies or security needs?
+                </span>
+                <select
+                  value={sharedInstitutions}
+                  onChange={(event) => {
+                    setSharedInstitutions(event.target.value);
+                    clearResults();
+                  }}
+                  className="mt-4 w-full rounded-lg border border-white/10 bg-[#111b2d] p-3 text-sm outline-none focus:border-cyan-400"
+                >
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </label>
+
+              <label className="block rounded-xl border border-white/10 bg-[#080e1b] p-5">
+                <span className="block font-medium">
+                  Does the application need public access?
+                </span>
+                <span className="mt-2 block text-xs leading-5 text-slate-500">
+                  Does it serve users outside the campus network?
+                </span>
+                <select
+                  value={publicFacing}
+                  onChange={(event) => {
+                    setPublicFacing(event.target.value);
+                    clearResults();
+                  }}
+                  className="mt-4 w-full rounded-lg border border-white/10 bg-[#111b2d] p-3 text-sm outline-none focus:border-cyan-400"
+                >
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </label>
             </div>
           </section>
 
-          {/* TRAFFIC */}
           <section className="rounded-2xl border border-white/10 bg-[#111b2d] p-5 sm:p-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               <div>
@@ -414,8 +451,7 @@ export default function WorkloadPage() {
                   24-hour traffic pattern
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Enter the expected incoming requests per second for each hour.
-                  This pattern is used for compute cost estimation.
+                  Enter expected incoming requests per second for each hour.
                 </p>
               </div>
 
@@ -459,21 +495,16 @@ export default function WorkloadPage() {
                     {String(index).padStart(2, "0")}:00 -{" "}
                     {String((index + 1) % 24).padStart(2, "0")}:00
                   </span>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={value}
-                      onChange={(event) =>
-                        updateTraffic(index, event.target.value)
-                      }
-                      className="w-full rounded-lg border border-white/10 bg-[#080e1b] p-3 pr-12 text-sm outline-none transition focus:border-cyan-400"
-                    />
-                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">
-                      RPS
-                    </span>
-                  </div>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={value}
+                    onChange={(event) =>
+                      updateTraffic(index, event.target.value)
+                    }
+                    className="w-full rounded-lg border border-white/10 bg-[#080e1b] p-3 text-sm outline-none transition focus:border-cyan-400"
+                  />
                 </label>
               ))}
             </div>
@@ -502,9 +533,11 @@ export default function WorkloadPage() {
             </div>
           </section>
 
-          {/* SUBMIT */}
           {validationError && (
-            <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300">
+            <p
+              role="alert"
+              className="rounded-lg border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300"
+            >
               {validationError}
             </p>
           )}
@@ -517,194 +550,108 @@ export default function WorkloadPage() {
             {saving ? "Analysing and saving..." : "Analyse workload →"}
           </button>
 
-          <p className="text-center text-xs text-slate-500">
-            Your results are calculated locally and the scenario is saved
-            to the CloudWise database.
-          </p>
+          {saveError && (
+            <p
+              role="alert"
+              className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-300"
+            >
+              {saveError}
+            </p>
+          )}
         </form>
 
-        {/* RECOMMENDATIONS */}
-        {recommendation && (
-          <section className="mt-10 rounded-2xl border border-cyan-400/20 bg-[#111b2d] p-5 sm:p-8">
-            <p className="text-xs font-bold tracking-widest text-cyan-400">
-              05 / CLOUDWISE ANALYSIS
-            </p>
-            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-              Your cloud recommendations
-            </h2>
-            <p className="mt-2 text-sm text-slate-400">
-              Recommended models based on your workload constraints.
-            </p>
-
-            <div className="mt-7 grid gap-5 md:grid-cols-2">
-              <article className="rounded-xl border border-white/10 bg-[#080e1b] p-6">
-                <p className="text-xs font-semibold tracking-wider text-slate-500">
-                  SERVICE MODEL
-                </p>
-                <span className={`mt-4 inline-flex rounded-full border px-4 py-2 text-lg font-bold ${serviceColor}`}>
-                  {recommendation.serviceModel}
-                </span>
-                <p className="mt-4 text-sm leading-7 text-slate-300">
-                  {recommendation.serviceReason}
-                </p>
-              </article>
-
-              <article className="rounded-xl border border-white/10 bg-[#080e1b] p-6">
-                <p className="text-xs font-semibold tracking-wider text-slate-500">
-                  DEPLOYMENT MODEL
-                </p>
-                <span className="mt-4 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-lg font-bold text-emerald-300">
-                  {recommendation.deploymentModel}
-                </span>
-                <p className="mt-4 text-sm leading-7 text-slate-300">
-                  {recommendation.deploymentReason}
-                </p>
-              </article>
+        {recommendation && costs && (
+          <section className="mt-10 space-y-6">
+            <div className="rounded-2xl border border-cyan-400/20 bg-[#111b2d] p-6">
+              <p className="text-xs font-bold tracking-widest text-cyan-400">
+                ANALYSIS RESULTS
+              </p>
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                <article>
+                  <p className="text-xs text-slate-500">SERVICE MODEL</p>
+                  <span
+                    className={`mt-3 inline-flex rounded-full border px-3 py-1 text-sm font-bold ${serviceColor}`}
+                  >
+                    {recommendation.serviceModel}
+                  </span>
+                  <p className="mt-3 text-sm leading-6 text-slate-300">
+                    {recommendation.serviceReason}
+                  </p>
+                </article>
+                <article>
+                  <p className="text-xs text-slate-500">DEPLOYMENT MODEL</p>
+                  <span className="mt-3 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm font-bold text-emerald-300">
+                    {recommendation.deploymentModel}
+                  </span>
+                  <p className="mt-3 text-sm leading-6 text-slate-300">
+                    {recommendation.deploymentReason}
+                  </p>
+                </article>
+              </div>
             </div>
-          </section>
-        )}
 
-        {/* COST COMPARISON */}
-        {costs && (
-          <section className="mt-8 rounded-2xl border border-white/10 bg-[#111b2d] p-5 sm:p-8">
-            <p className="text-xs font-bold tracking-widest text-cyan-400">
-              06 / COST ANALYSIS
-            </p>
-            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-              Monthly cost comparison
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-400">
-              Estimated monthly costs using the CloudWise pricing configuration.
-            </p>
+            <div className="rounded-2xl border border-white/10 bg-[#111b2d] p-6">
+              <h2 className="text-xl font-bold">Monthly cost comparison</h2>
+              <p className="mt-2 text-sm text-slate-400">
+                Five alternatives using the configured ABES Cloud rate card.
+              </p>
 
-            {cheapestOption && (
-              <div className="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-5 sm:p-6">
-                <p className="text-xs font-semibold tracking-wider text-emerald-300">
-                  LOWEST ESTIMATED MONTHLY COST
-                </p>
-                <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-                  <h3 className="text-xl font-bold">
+              <div className="mt-5 space-y-3">
+                {costs.map((item) => (
+                  <article
+                    key={item.name}
+                    className="flex flex-col justify-between gap-2 rounded-xl border border-white/10 bg-[#080e1b] p-4 sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <h3 className="font-semibold">{item.name}</h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Compute: {formatCurrency(item.computeCost)} · Storage:{" "}
+                        {formatCurrency(item.storageCost)} · Transfer:{" "}
+                        {formatCurrency(item.transferCost)}
+                      </p>
+                    </div>
+                    <p className="text-lg font-bold text-cyan-300">
+                      {formatCurrency(item.totalCost)}
+                    </p>
+                  </article>
+                ))}
+              </div>
+
+              {cheapestOption && (
+                <div className="mt-5 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-5">
+                  <p className="text-xs font-bold tracking-widest text-emerald-300">
+                    LOWEST ESTIMATED MONTHLY COST
+                  </p>
+                  <h3 className="mt-2 text-xl font-bold">
                     {cheapestOption.name}
                   </h3>
-                  <p className="text-2xl font-bold text-emerald-300">
+                  <p className="mt-1 text-2xl font-bold text-emerald-300">
                     {formatCurrency(cheapestOption.totalCost)}
                   </p>
                 </div>
+              )}
+            </div>
+
+            {savedScenario && (
+              <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-5">
+                <p className="font-semibold text-emerald-300">
+                  Scenario saved successfully.
+                </p>
+                <a
+                  href={`/scenario/${savedScenario}`}
+                  className="mt-2 inline-block text-sm text-cyan-300 underline"
+                >
+                  Open saved scenario →
+                </a>
+                <a
+                  href="/scenarios"
+                  className="ml-5 inline-block text-sm text-cyan-300 underline"
+                >
+                  Compare scenarios →
+                </a>
               </div>
             )}
-
-            <div className="mt-7 space-y-4">
-              {costs.map((option) => {
-                const isCheapest =
-                  cheapestOption?.name === option.name;
-
-                return (
-                  <article
-                    key={option.name}
-                    className={`rounded-xl border bg-[#080e1b] p-5 sm:p-6 ${
-                      isCheapest
-                        ? "border-emerald-400/30"
-                        : "border-white/10"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="font-semibold">{option.name}</h3>
-                        {isCheapest && (
-                          <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-[10px] font-bold tracking-wider text-emerald-300">
-                            LOWEST COST
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xl font-bold text-cyan-300">
-                        {formatCurrency(option.totalCost)}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
-                      <div>
-                        <p className="text-xs text-slate-500">Compute</p>
-                        <p className="mt-1 text-sm font-semibold sm:text-base">
-                          {formatCurrency(option.computeCost)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-500">Storage</p>
-                        <p className="mt-1 text-sm font-semibold sm:text-base">
-                          {formatCurrency(option.storageCost)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-500">Transfer</p>
-                        <p className="mt-1 text-sm font-semibold sm:text-base">
-                          {formatCurrency(option.transferCost)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {option.capacityWarning && (
-                      <p className="mt-4 rounded-lg bg-amber-400/5 p-3 text-xs leading-5 text-amber-300">
-                        Capacity warning: {option.capacityWarning}
-                      </p>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className="mt-6 rounded-xl border border-white/10 bg-[#080e1b] p-5">
-              <p className="text-sm font-semibold">Pricing assumptions</p>
-              <p className="mt-2 text-xs leading-6 text-slate-500">
-                30-day month, repeated daily traffic pattern, 70% target
-                utilization, ₹2/GB storage and ₹5/GB data transfer.
-                Reserved IaaS applies a 40% compute discount. On-premise
-                infrastructure is amortized over 36 months with monthly
-                maintenance. These are educational estimates, not live
-                cloud provider quotations.
-              </p>
-            </div>
           </section>
-        )}
-
-        {/* SAVE STATUS */}
-        {saving && (
-          <p className="mt-6 text-center text-sm text-cyan-300">
-            Saving your scenario to Neon...
-          </p>
-        )}
-
-        {savedScenario && (
-          <div className="mt-8 rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-6">
-            <p className="font-semibold text-emerald-300">
-              Scenario saved successfully
-            </p>
-            <p className="mt-2 text-sm text-slate-400">
-              Your analysis is stored and can be opened using its shareable link.
-            </p>
-            <a
-              href={`/scenario/${savedScenario}`}
-              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 hover:text-cyan-200"
-            >
-              View saved scenario →
-            </a>
-          </div>
-        )}
-
-        {saveError && (
-          <div role="alert" className="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-5">
-            <p className="font-semibold text-amber-300">
-              Scenario saving issue
-            </p>
-            <p className="mt-2 text-sm leading-6 text-slate-400">
-              {saveError}
-            </p>
-            {costs && (
-              <p className="mt-2 text-xs text-slate-500">
-                Your calculated recommendations and cost estimates are still
-                available above, but this scenario was not confirmed as saved.
-              </p>
-            )}
-          </div>
         )}
       </div>
     </main>

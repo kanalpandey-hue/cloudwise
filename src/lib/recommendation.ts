@@ -1,13 +1,15 @@
 
-type WorkloadInput = {
+export type WorkloadInput = {
   application: string;
   storage: number;
   dataTransfer: number;
   osControl: string;
   campusData: string;
+  sharedInstitutions?: string;
+  publicFacing?: string;
 };
 
-type Recommendation = {
+export type Recommendation = {
   serviceModel: string;
   serviceReason: string;
   deploymentModel: string;
@@ -17,34 +19,53 @@ type Recommendation = {
 export function getRecommendation(
   workload: WorkloadInput
 ): Recommendation {
+  const {
+    application,
+    osControl,
+    campusData,
+    sharedInstitutions = "No",
+    publicFacing = "No",
+  } = workload;
+
   let serviceModel: string;
   let serviceReason: string;
 
-  if (workload.osControl === "Yes") {
+  if (osControl === "Yes") {
     serviceModel = "IaaS";
     serviceReason =
-      "Your application requires OS-level control. IaaS provides control over virtual machines, operating systems and infrastructure.";
-  } else if (workload.application === "College ERP") {
+      "The workload requires operating-system-level control. IaaS provides virtual machines, operating-system access and infrastructure configuration.";
+  } else if (
+    application === "College ERP" ||
+    application === "Online Learning"
+  ) {
     serviceModel = "SaaS";
     serviceReason =
-      "A standard college ERP can use ready-made software without managing the underlying infrastructure.";
+      "This application can use ready-to-use software services, reducing infrastructure management and allowing users to access the application through a provider-managed platform.";
   } else {
     serviceModel = "PaaS";
     serviceReason =
-      "PaaS provides an application development and deployment platform without requiring you to manage the operating system.";
+      "The application can run on a managed application platform. PaaS reduces server administration while providing an environment for deploying and scaling application code.";
   }
 
   let deploymentModel: string;
   let deploymentReason: string;
 
-  if (workload.campusData === "Yes") {
+  if (sharedInstitutions === "Yes") {
+    deploymentModel = "Community Cloud";
+    deploymentReason =
+      "Multiple institutions share infrastructure with common requirements, policies or security needs. Community Cloud supports this shared arrangement.";
+  } else if (campusData === "Yes" && publicFacing === "Yes") {
+    deploymentModel = "Hybrid Cloud";
+    deploymentReason =
+      "Sensitive campus data can remain in a private environment while public-facing application components use public cloud resources. Hybrid Cloud combines both environments.";
+  } else if (campusData === "Yes") {
     deploymentModel = "Private Cloud";
     deploymentReason =
-      "Your data must remain on campus. A private cloud provides dedicated infrastructure and greater control over data location.";
+      "The workload requires campus-controlled data storage. A private cloud provides dedicated infrastructure and greater control over data and security.";
   } else {
     deploymentModel = "Public Cloud";
     deploymentReason =
-      "Your application does not require campus-only data storage. Public cloud offers shared infrastructure, scalability and flexible resource usage.";
+      "No campus-only data or shared-institution requirement was specified. Public Cloud provides provider-managed infrastructure, on-demand resources and usage-based pricing.";
   }
 
   return {
